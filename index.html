@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대구다이렉트상조 - 맞춤 견적 및 상조 상품 비교</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            600: '#007AFF', // Vibrant accent blue
+                            700: '#1d4ed8',
+                            900: '#1E3A8A', // Deep Indigo Blue
+                        },
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9', // Cozy soft slate background
+                            900: '#0F172A', // Deep Slate/Charcoal for ultimate contrast
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons for premium visual aesthetic -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Pretendard Font for Korean visual refinement -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-50 text-primary-600 rounded-xl">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                        상조 상품 비교
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">무빈소 • 가족장 • 표준장례 투명한 가격 비교</p>
+                </div>
+            </div>
+            
+            <!-- Company Brand Badge -->
+            <div class="bg-blue-50 border border-blue-200 text-primary-600 font-black text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                대구다이렉트상조
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left 2 Columns: Product Explore and Comparison -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Navigation Category Tabs -->
+            <div class="bg-slate-100 p-1.5 rounded-2xl flex gap-1 border border-slate-200">
+                <button onclick="switchCategory('NO_MORTUARY')" id="tab-NO_MORTUARY" class="flex-1 py-3 text-center text-sm font-bold rounded-xl transition-all duration-200 active-tab shadow-sm bg-white text-primary-600">
+                    무빈소
+                </button>
+                <button onclick="switchCategory('FAMILY_FUNERAL')" id="tab-FAMILY_FUNERAL" class="flex-1 py-3 text-center text-sm font-bold rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900">
+                    가족장
+                </button>
+                <button onclick="switchCategory('STANDARD_FUNERAL')" id="tab-STANDARD_FUNERAL" class="flex-1 py-3 text-center text-sm font-bold rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900">
+                    표준장례
+                </button>
+            </div>
+
+            <!-- Category Description Banner -->
+            <div id="category-banner" class="bg-gradient-to-r from-primary-900 to-slate-900 text-white p-6 rounded-2xl shadow-md relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10">
+                    <i data-lucide="heart" class="w-48 h-48"></i>
+                </div>
+                <h3 class="text-lg font-black tracking-tight flex items-center gap-2 mb-2">
+                    <i data-lucide="info" class="w-5 h-5 text-primary-100"></i>
+                    <span id="banner-title">무빈소 플랜 안내</span>
+                </h3>
+                <p id="banner-desc" class="text-sm text-slate-200 leading-relaxed font-medium">
+                    조문실(빈소)을 차리지 않고 바로 발인 및 화장을 진행하는 경제적인 2일장 형태입니다.
+                </p>
+            </div>
+
+            <!-- Products Container -->
+            <div id="products-list" class="space-y-6">
+                <!-- Products will be dynamically generated here -->
+            </div>
+        </div>
+
+        <!-- Right 1 Column: Saved Estimates & Quick Dashboard -->
+        <div class="space-y-6">
+            <!-- Saved Estimates Box -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sticky top-24">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                    <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2">
+                        <i data-lucide="bookmark-check" class="w-5 h-5 text-primary-600"></i>
+                        저장한 맞춤 견적
+                    </h3>
+                    <button onclick="clearAllSavedEstimates()" class="text-xs font-bold text-red-500 hover:text-red-700 flex items-center gap-1 transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        전체 삭제
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-estimates" class="py-12 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 border border-slate-100 text-slate-400">
+                        <i data-lucide="file-text" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-bold text-slate-500">저장된 견적서가 없습니다.</p>
+                    <p class="text-xs text-slate-400 mt-1">상조 상품에서 맞춤 견적을 산출하여 저장해보세요.</p>
+                </div>
+
+                <!-- Saved List -->
+                <div id="saved-estimates-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-1 hidden">
+                    <!-- Saved items will go here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Estimate Interactive Calculator Modal -->
+    <div id="calculator-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-opacity duration-300 opacity-0">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[90vh] scale-95 transition-transform duration-300 transform">
+            
+            <!-- Modal Header -->
+            <div class="bg-primary-900 text-white p-6 flex justify-between items-center">
+                <div>
+                    <span id="modal-category" class="bg-white/10 text-white text-xs font-black px-2.5 py-1 rounded-full uppercase tracking-wider mb-1.5 inline-block">무빈소</span>
+                    <h3 id="modal-product-name" class="text-xl font-extrabold tracking-tight">무빈소 80 맞춤 견적</h3>
+                </div>
+                <button onclick="closeCalculator()" class="text-white/80 hover:text-white p-2 hover:bg-white/10 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                
+                <!-- Base Pricing Banner -->
+                <div class="bg-slate-50 rounded-2xl p-4 flex justify-between items-center border border-slate-100">
+                    <span class="text-slate-500 font-bold text-sm">기본 패키지 금액</span>
+                    <span id="modal-base-price" class="font-extrabold text-slate-900 text-lg">800,000원</span>
+                </div>
+
+                <!-- Custom Note Form -->
+                <div>
+                    <label class="block text-slate-700 font-extrabold text-sm mb-2" for="custom-note">견적서 메모 및 이름</label>
+                    <input type="text" id="custom-note" value="내 맞춤 견적" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600 focus:bg-white transition-all text-sm font-bold text-slate-800">
+                </div>
+
+                <!-- Options Customizer Checklist -->
+                <div class="space-y-4">
+                    <h4 class="text-slate-900 font-extrabold text-sm border-b border-slate-100 pb-2 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-primary-600"></i>
+                        맞춤 추가 옵션 구성
+                    </h4>
+                    
+                    <!-- Flowers Option -->
+                    <div class="flex items-center justify-between p-3.5 hover:bg-slate-50 rounded-xl border border-transparent hover:border-slate-100 transition-all cursor-pointer" onclick="toggleOption('flowers')">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="opt-flowers" class="w-5 h-5 text-primary-600 rounded-lg border-slate-300 focus:ring-primary-600 pointer-events-none">
+                            <div>
+                                <p class="text-sm font-black text-slate-800">영정 제단 꽃 장식 추가</p>
+                                <p class="text-xs text-slate-400">전문 장례 플로리스트 고품격 제단 구성</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-primary-600 bg-blue-50 px-2.5 py-1 rounded-lg">+300,000원</span>
+                    </div>
+
+                    <!-- Helpers Option Counter -->
+                    <div class="flex items-center justify-between p-3.5 hover:bg-slate-50 rounded-xl border border-transparent hover:border-slate-100 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-5 h-5 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5 text-slate-400"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-black text-slate-800">장례 도우미 추가 인원</p>
+                                <p class="text-xs text-slate-400">조문객 접대 및 서빙 인력 (최대 4인)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center border border-slate-200 rounded-xl bg-white p-1">
+                                <button onclick="changeHelpers(-1)" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg font-bold transition-colors">-</button>
+                                <span id="helpers-count" class="w-8 text-center text-sm font-black text-slate-800">0</span>
+                                <button onclick="changeHelpers(1)" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg font-bold transition-colors">+</button>
+                            </div>
+                            <span class="text-xs font-black text-primary-600 bg-blue-50 px-2.5 py-1 rounded-lg">1인당 +150,000원</span>
+                        </div>
+                    </div>
+
+                    <!-- Casket Upgrade -->
+                    <div class="flex items-center justify-between p-3.5 hover:bg-slate-50 rounded-xl border border-transparent hover:border-slate-100 transition-all cursor-pointer" onclick="toggleOption('casket')">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="opt-casket" class="w-5 h-5 text-primary-600 rounded-lg border-slate-300 focus:ring-primary-600 pointer-events-none">
+                            <div>
+                                <p class="text-sm font-black text-slate-800">고급 관 및 수의 업그레이드</p>
+                                <p class="text-xs text-slate-400">최고급 오동나무 관 및 프리미엄 천연 수의 구성</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-primary-600 bg-blue-50 px-2.5 py-1 rounded-lg">+500,000원</span>
+                    </div>
+
+                    <!-- Limousine Upgrade -->
+                    <div class="flex items-center justify-between p-3.5 hover:bg-slate-50 rounded-xl border border-transparent hover:border-slate-100 transition-all cursor-pointer" onclick="toggleOption('limousine')">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="opt-limousine" class="w-5 h-5 text-primary-600 rounded-lg border-slate-300 focus:ring-primary-600 pointer-events-none">
+                            <div>
+                                <p class="text-sm font-black text-slate-800">고급 운구 리무진 변경</p>
+                                <p class="text-xs text-slate-400">장례 고급 세단 리무진으로 기품 있는 배웅</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-primary-600 bg-blue-50 px-2.5 py-1 rounded-lg">+250,000원</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer (Dynamic Total Price and Save Action) -->
+            <div class="bg-slate-100 p-6 border-t border-slate-200">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-slate-700 font-extrabold text-sm">최종 예상 견적액</span>
+                    <span id="modal-total-price" class="font-black text-2xl text-primary-600">800,000원</span>
+                </div>
+                <button onclick="saveEstimate()" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 hover:shadow-xl active:scale-[0.99]">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    맞춤 견적서 저장하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Description -->
+    <footer class="bg-slate-900 text-slate-400 py-10 border-t border-slate-800 text-xs font-medium text-center">
+        <div class="max-w-6xl mx-auto px-4 space-y-3">
+            <p class="text-sm text-slate-300 font-bold">대구다이렉트상조 - 맞춤형 장례 비교 플랫폼</p>
+            <p>본 맞춤 견적 산출기는 투명한 상조 시장 구축과 합리적인 비교 선택을 위해 제작된 단일 웹 서비스입니다.</p>
+            <p>© 2026 대구다이렉트상조. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Options Prices
+        const PRICE_FLOWERS = 300000;
+        const PRICE_HELPER_UNIT = 150000;
+        const PRICE_CASKET_UPGRADE = 500000;
+        const PRICE_LIMOUSINE = 250000;
+
+        // Categories Configuration
+        const CATEGORIES = {
+            NO_MORTUARY: {
+                title: "무빈소 플랜 안내",
+                desc: "조문실(빈소)을 차리지 않고 바로 발인 및 화장을 진행하는 경제적인 2일장 형태입니다."
+            },
+            FAMILY_FUNERAL: {
+                title: "가족장 플랜 안내",
+                desc: "가까운 직계 가족들과 함께 차분하고 소규모로 고인을 모시는 3일장 형태입니다."
+            },
+            STANDARD_FUNERAL: {
+                title: "표준장례 플랜 안내",
+                desc: "전통 예법에 맞춘 일반 조문객 접대 및 격식 있는 모든 의전이 포함된 3일장 형태입니다."
+            }
+        };
+
+        // Products Data Match with Product.kt
+        const PRODUCTS = [
+            {
+                id: "1",
+                category: "NO_MORTUARY",
+                name: "무빈소 80",
+                totalPriceVal: 800000,
+                description: "조문실을 차리지 않고 바로 발인 및 화장을 진행하는 경제적인 2일장 플랜",
+                inclusions: [
+                    "전화 상담 및 행정 절차 대행",
+                    "장례지도사 파견 및 입관 동행",
+                    "운구차 출동 및 관내 무료 이송",
+                    "입관지도사 2명 및 규격 관/수의(면) 제공",
+                    "발인 시 운구차 운행 지원"
+                ],
+                steps: [
+                    { number: 1, title: "접수", icon: "phone", details: ["전화 상담", "장례지도사 출동"] },
+                    { number: 2, title: "운구", icon: "car", details: ["운구차 출동", "관내 무료 이송"] },
+                    { number: 3, title: "입관", icon: "coffin", details: ["입관지도사 2명", "관 / 수의(면) 제공"] },
+                    { number: 4, title: "발인", icon: "car", details: ["운구차 발인"] }
+                ]
+            },
+            {
+                id: "2",
+                category: "FAMILY_FUNERAL",
+                name: "가족장 120",
+                totalPriceVal: 1200000,
+                description: "가까운 직계 가족들과 함께 차분하고 소규모로 고인을 모시는 실속 플랜",
+                inclusions: [
+                    "전화 상담 및 행정 절차 대행",
+                    "장례지도사 출동 및 상주 완장류 지원",
+                    "운구차 출동 및 관내 무료 이송",
+                    "남자 상복 2벌 및 여자 상복 2벌 지원",
+                    "입관지도사 2명 및 규격 관/수의(면) 제공",
+                    "발인 시 리무진 제공 (왕복 100km)"
+                ],
+                steps: [
+                    { number: 1, title: "접수", icon: "phone", details: ["전화 상담", "장례지도사 출동"] },
+                    { number: 2, title: "운구", icon: "car", details: ["운구차 출동", "관내 무료 이송"] },
+                    { number: 3, title: "상복", icon: "suit", details: ["남2벌(셔츠, 타이 포함)", "여2벌"] },
+                    { number: 4, title: "입관", icon: "coffin", details: ["입관지도사 2명", "관 / 수의(면) 제공"] },
+                    { number: 5, title: "발인", icon: "limousine", details: ["리무진 제공", "(왕복 100km)"] }
+                ]
+            },
+            {
+                id: "3",
+                category: "FAMILY_FUNERAL",
+                name: "가족장 180",
+                totalPriceVal: 1800000,
+                description: "도우미와 추모 용품을 추가하여 품격을 높인 정성 가득 가족장 플랜",
+                inclusions: [
+                    "전화 상담 및 행정 절차 대행",
+                    "장례지도사 출동 및 의전 용품 지원",
+                    "운구차 출동 및 관내 무료 이송",
+                    "남자 상복 3벌 및 여자 상복 3벌 지원",
+                    "입관지도사 2명 및 규격 관/수의(저마) 제공",
+                    "추모 꽃바구니 2개 및 헌화 30송이 지원",
+                    "장례 도우미 2명 지원 (각 8시간)",
+                    "발인 시 고급 리무진 또는 유족 버스 택1 (왕복 100km)"
+                ],
+                steps: [
+                    { number: 1, title: "접수", icon: "phone", details: ["전화 상담", "장례지도사 출동"] },
+                    { number: 2, title: "운구", icon: "car", details: ["운구차 출동", "관내 무료 이송"] },
+                    { number: 3, title: "상복", icon: "suit", details: ["남3벌(셔츠, 타이 포함)", "여3벌"] },
+                    { number: 4, title: "입관", icon: "coffin", details: ["입관지도사 2명", "관 / 수의(저마)"] },
+                    { number: 5, title: "추모", icon: "flower", details: ["꽃바구니 2개", "헌화 30송이", "도우미 2명(각 8시간)"] },
+                    { number: 6, title: "발인", icon: "limousine", details: ["리무진, 버스 택1", "(왕복 100km)"] }
+                ]
+            },
+            {
+                id: "4",
+                category: "STANDARD_FUNERAL",
+                name: "표준장례 280",
+                totalPriceVal: 2800000,
+                description: "전통 예법에 맞춘 제단꽃과 도우미가 모두 포함된 고품격 표준 모델",
+                inclusions: [
+                    "전화 상담 및 종합 의전 지원",
+                    "장례지도사 항시 대기 및 진행",
+                    "운구차 출동 및 관내 무료 이송",
+                    "남자 상복 5벌 및 여자 상복 5벌 지원",
+                    "입관지도사 2명 및 규격 관/수의(대마) 제공",
+                    "제단꽃 50만원 상당 및 헌화 30송이 제공",
+                    "장례 도우미 3명 지원 (각 8시간)",
+                    "발인 시 유족 버스 및 고급 리무진 왕복 200km 지원"
+                ],
+                steps: [
+                    { number: 1, title: "접수", icon: "phone", details: ["전화 상담", "장례지도사 출동"] },
+                    { number: 2, title: "운구", icon: "car", details: ["운구차 출동", "관내 무료 이송"] },
+                    { number: 3, title: "상복", icon: "suit", details: ["남5벌(셔츠, 타이 포함)", "여5벌"] },
+                    { number: 4, title: "입관", icon: "coffin", details: ["입관지도사 2명", "관 / 수의(대마)"] },
+                    { number: 5, title: "추모", icon: "flower", details: ["제단꽃 50만원 상당", "헌화 30송이", "도우미 3명(각 8시간)"] },
+                    { number: 6, title: "발인", icon: "limousine", details: ["버스(왕복 200km)", "리무진(왕복 200km)"] }
+                ]
+            }
+        ];
+
+        // App States
+        let currentCategory = "NO_MORTUARY";
+        let savedEstimates = [];
+        let currentEstimationProduct = null;
+        
+        // Calculator modal choices
+        let selectedOptions = {
+            flowers: false,
+            helpers: 0,
+            casket: false,
+            limousine: false
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadEstimates();
+            renderProducts();
+            lucide.createIcons();
+        });
+
+        // Toggle / Switch Product Categories
+        function switchCategory(category) {
+            currentCategory = category;
+            
+            // Update tabs visually
+            ['NO_MORTUARY', 'FAMILY_FUNERAL', 'STANDARD_FUNERAL'].forEach(cat => {
+                const btn = document.getElementById(`tab-${cat}`);
+                if (cat === category) {
+                    btn.className = "flex-1 py-3 text-center text-sm font-bold rounded-xl transition-all duration-200 shadow-sm bg-white text-primary-600";
+                } else {
+                    btn.className = "flex-1 py-3 text-center text-sm font-bold rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900";
+                }
+            });
+
+            // Update description banner content
+            const config = CATEGORIES[category];
+            document.getElementById('banner-title').innerText = config.title;
+            document.getElementById('banner-desc').innerText = config.desc;
+
+            renderProducts();
+        }
+
+        // Render Product Cards
+        function renderProducts() {
+            const listContainer = document.getElementById('products-list');
+            listContainer.innerHTML = '';
+
+            const filtered = PRODUCTS.filter(p => p.category === currentCategory);
+
+            filtered.forEach(product => {
+                // Inclusion HTML
+                const inclusionsHtml = product.inclusions.map(inc => `
+                    <div class="flex items-start text-sm text-slate-700 font-medium">
+                        <span class="text-primary-600 mr-2 flex-shrink-0 mt-0.5"><i data-lucide="check-circle" class="w-4 h-4"></i></span>
+                        <span>${inc}</span>
+                    </div>
+                `).join('');
+
+                // Step Cards HTML with improved readability matching Compose code
+                const stepsHtml = product.steps.map(step => `
+                    <div class="bg-slate-100/70 border border-slate-200/50 rounded-xl p-3 flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center gap-1.5 border-b border-slate-200/40 pb-1.5 mb-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-primary-600"></span>
+                            <span class="text-xs font-black text-primary-900">${step.number}. ${step.title}</span>
+                        </div>
+                        <div class="space-y-1">
+                            ${step.details.map(d => `
+                                <div class="flex items-center text-[11px] text-slate-800 font-bold leading-tight">
+                                    <span class="text-[10px] text-primary-600 mr-1">•</span>
+                                    <span>${d}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                // Product Card Wrapper Layout
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300 relative";
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-extrabold text-slate-900 tracking-tight">${product.name}</h3>
+                                <p class="text-xs font-semibold text-slate-500 mt-1">${product.description}</p>
+                            </div>
+                            <button onclick="openCalculator('${product.id}')" class="bg-primary-600 hover:bg-primary-700 text-white text-xs font-black px-4 py-2 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-1">
+                                <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                                맞춤 견적 산출
+                            </button>
+                        </div>
+
+                        <!-- Inclusions Box -->
+                        <div class="space-y-2 border-t border-b border-slate-100 py-4">
+                            <h4 class="text-slate-800 font-bold text-xs flex items-center gap-1">
+                                <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-500"></i>
+                                기본 제공 내역
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+                                ${inclusionsHtml}
+                            </div>
+                        </div>
+
+                        <!-- Steps Carousel / Flow Layout -->
+                        <div class="space-y-2">
+                            <h4 class="text-slate-800 font-bold text-xs flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-primary-600"></i>
+                                상세 제공 단계
+                            </h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
+                                ${stepsHtml}
+                            </div>
+                        </div>
+
+                        <!-- Pricing Summary Box (Highlighted Full-Width) -->
+                        <div class="bg-primary-50/60 border border-primary-100 rounded-2xl p-4 flex justify-between items-center">
+                            <span class="text-primary-900 font-extrabold text-sm">일시불 총액</span>
+                            <span class="text-xl font-black text-primary-600">${formatPrice(product.totalPriceVal)}원</span>
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Price formatting helper
+        function formatPrice(num) {
+            return num.toLocaleString('ko-KR');
+        }
+
+        // Open customizer modal
+        function openCalculator(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            currentEstimationProduct = product;
+            
+            // Set selections default
+            selectedOptions = {
+                flowers: false,
+                helpers: 0,
+                casket: false,
+                limousine: false
+            };
+
+            // Setup Modal Content
+            document.getElementById('modal-category').innerText = CATEGORIES[product.category].title.replace(" 플랜 안내", "");
+            document.getElementById('modal-product-name').innerText = `${product.name} 맞춤 견적`;
+            document.getElementById('modal-base-price').innerText = `${formatPrice(product.totalPriceVal)}원`;
+            document.getElementById('custom-note').value = "내 맞춤 견적";
+
+            // Reset UI switches
+            document.getElementById('opt-flowers').checked = false;
+            document.getElementById('opt-casket').checked = false;
+            document.getElementById('opt-limousine').checked = false;
+            document.getElementById('helpers-count').innerText = "0";
+
+            updateCalculatorPrice();
+
+            // Open Modal with Anim
+            const modal = document.getElementById('calculator-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            }, 10);
+        }
+
+        // Close customizer modal
+        function closeCalculator() {
+            const modal = document.getElementById('calculator-modal');
+            modal.classList.remove('opacity-100');
+            modal.firstElementChild.classList.add('scale-95');
+            modal.firstElementChild.classList.remove('scale-100');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                currentEstimationProduct = null;
+            }, 200);
+        }
+
+        // Option checkbox click trigger
+        function toggleOption(optionKey) {
+            selectedOptions[optionKey] = !selectedOptions[optionKey];
+            document.getElementById(`opt-${optionKey}`).checked = selectedOptions[optionKey];
+            updateCalculatorPrice();
+        }
+
+        // Helper count change
+        function changeHelpers(delta) {
+            const newCount = selectedOptions.helpers + delta;
+            if (newCount >= 0 && newCount <= 4) {
+                selectedOptions.helpers = newCount;
+                document.getElementById('helpers-count').innerText = newCount;
+                updateCalculatorPrice();
+            }
+        }
+
+        // Calculate custom total price live
+        function updateCalculatorPrice() {
+            if (!currentEstimationProduct) return;
+
+            let total = currentEstimationProduct.totalPriceVal;
+            if (selectedOptions.flowers) total += PRICE_FLOWERS;
+            if (selectedOptions.casket) total += PRICE_CASKET_UPGRADE;
+            if (selectedOptions.limousine) total += PRICE_LIMOUSINE;
+            total += selectedOptions.helpers * PRICE_HELPER_UNIT;
+
+            document.getElementById('modal-total-price').innerText = `${formatPrice(total)}원`;
+        }
+
+        // Save Current customized Estimate
+        function saveEstimate() {
+            if (!currentEstimationProduct) return;
+
+            let total = currentEstimationProduct.totalPriceVal;
+            const chosenAddons = [];
+
+            if (selectedOptions.flowers) {
+                total += PRICE_FLOWERS;
+                chosenAddons.push("영정 제단 꽃 장식");
+            }
+            if (selectedOptions.casket) {
+                total += PRICE_CASKET_UPGRADE;
+                chosenAddons.push("고급 관/수의 업그레이드");
+            }
+            if (selectedOptions.limousine) {
+                total += PRICE_LIMOUSINE;
+                chosenAddons.push("고급 리무진 변경");
+            }
+            if (selectedOptions.helpers > 0) {
+                total += selectedOptions.helpers * PRICE_HELPER_UNIT;
+                chosenAddons.push(`장례 도우미 ${selectedOptions.helpers}인 추가`);
+            }
+
+            const noteInput = document.getElementById('custom-note').value.trim();
+            const noteText = noteInput ? noteInput : `${currentEstimationProduct.name} 맞춤 견적`;
+
+            const newEstimate = {
+                id: Date.now(),
+                productName: currentEstimationProduct.name,
+                categoryName: CATEGORIES[currentEstimationProduct.category].title.replace(" 플랜 안내", ""),
+                basePrice: currentEstimationProduct.totalPriceVal,
+                totalPrice: total,
+                addons: chosenAddons,
+                note: noteText
+            };
+
+            savedEstimates.unshift(newEstimate);
+            saveEstimatesToStorage();
+            renderSavedEstimates();
+            closeCalculator();
+        }
+
+        // Local Storage Actions
+        function saveEstimatesToStorage() {
+            localStorage.setItem('daegu_estimates', JSON.stringify(savedEstimates));
+        }
+
+        function loadEstimates() {
+            const data = localStorage.getItem('daegu_estimates');
+            if (data) {
+                savedEstimates = JSON.parse(data);
+            }
+            renderSavedEstimates();
+        }
+
+        function deleteEstimate(id) {
+            savedEstimates = savedEstimates.filter(est => est.id !== id);
+            saveEstimatesToStorage();
+            renderSavedEstimates();
+        }
+
+        function clearAllSavedEstimates() {
+            if (confirm("보관된 모든 견적서를 삭제하시겠습니까?")) {
+                savedEstimates = [];
+                saveEstimatesToStorage();
+                renderSavedEstimates();
+            }
+        }
+
+        // Render saved estimate cards on the right-hand panel
+        function renderSavedEstimates() {
+            const container = document.getElementById('saved-estimates-container');
+            const emptyState = document.getElementById('empty-estimates');
+
+            if (savedEstimates.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            container.innerHTML = '';
+
+            savedEstimates.forEach(est => {
+                const addonsList = est.addons.length > 0 
+                    ? est.addons.map(addon => `<span class="bg-blue-50 text-primary-600 font-bold text-[10px] px-2 py-0.5 rounded-md border border-blue-100">${addon}</span>`).join(' ') 
+                    : '<span class="text-slate-400 text-[10px] font-bold">기본 구성</span>';
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3 relative group transition-all duration-300 hover:border-primary-600/30 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[9px] font-black tracking-widest text-slate-400 uppercase bg-slate-200 px-1.5 py-0.5 rounded">${est.categoryName}</span>
+                            <h4 class="font-black text-slate-800 text-sm mt-1">${est.productName}</h4>
+                        </div>
+                        <button onclick="deleteEstimate(${est.id})" class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg transition-all duration-150">
+                            <i data-lucide="trash" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Custom Name Note -->
+                    <div class="bg-white border border-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
+                        <span class="text-[9px] text-primary-600 font-black block">견적서 메모</span>
+                        ${est.note}
+                    </div>
+
+                    <!-- Addon Badges -->
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-slate-400 block">추가된 선택 옵션</span>
+                        <div class="flex flex-wrap gap-1">
+                            ${addonsList}
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Pricing total -->
+                    <div class="flex justify-between items-center border-t border-slate-200/40 pt-2.5 mt-1">
+                        <span class="text-xs text-slate-500 font-bold">최종 견적 금액</span>
+                        <span class="text-sm font-black text-primary-600">${formatPrice(est.totalPrice)}원</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
